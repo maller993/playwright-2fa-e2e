@@ -1,14 +1,16 @@
-# E2E web con Playwright: login con doble factor por email
+# E2E web con Playwright: login con 2FA por email
 
 [![E2E Tests](https://github.com/maller993/playwright-2fa-e2e/actions/workflows/e2e.yml/badge.svg)](https://github.com/maller993/playwright-2fa-e2e/actions)
 
-**María Aller** · QA Automation Engineer · [LinkedIn](https://linkedin.com/in/maria-aller)
+**María Aller** · QA Automation Engineer (SR) · [LinkedIn](https://www.linkedin.com/in/maria-aller/) · [aller.maru@gmail.com](mailto:aller.maru@gmail.com)
+
+## Sobre este proyecto
 
 Suite de pruebas E2E con **Playwright + TypeScript** para un flujo de login con **doble factor de autenticación por email**: el test dispara el login, lee el código de 6 dígitos desde un buzón real (Mailpit) y completa el flujo, como lo haría un usuario.
 
 > La app que se prueba es una **demo mínima creada solo para este portfolio**. No es código de ningún empleador: reproduce el tipo de flujo que automatizo en el trabajo (2FA con validación de códigos por email) sin exponer nada privado.
 
-## Qué demuestra
+### Qué demuestra
 
 - Automatización de un flujo **multi-sistema**: navegador + servidor SMTP + API del buzón.
 - Tests **independientes y paralelizables**: cada test usa un usuario (email) único.
@@ -17,14 +19,26 @@ Suite de pruebas E2E con **Playwright + TypeScript** para un flujo de login con 
 - **Casos negativos y de seguridad**, no solo el camino feliz.
 - Ejecución en **CI** (GitHub Actions) con Mailpit como service container y reporte HTML como artifact.
 
+## Stack
+
+| Herramienta | Rol |
+| --- | --- |
+| Playwright | Framework de automatización E2E |
+| TypeScript | Tipado estático y mejor DX |
+| Node.js 20+ | Entorno de ejecución |
+| Mailpit | Buzón SMTP local con API HTTP, donde se lee el código |
+| Express + Nodemailer | App demo con login y 2FA por email |
+| Docker | Levantar Mailpit en local y en CI |
+| GitHub Actions | Integración continua |
+
 ## Arquitectura
 
-![2FA E2E Architecture](./assets/mermaid-diagram.png)
+![Arquitectura del E2E con 2FA](./assets/mermaid-diagram.png)
 
 ## Escenarios cubiertos
 
 | # | Escenario | Resultado esperado |
-|---|-----------|--------------------|
+| --- | --- | --- |
 | 1 | Login con el código recibido por email | Accede al dashboard |
 | 2 | Formato del email de verificación | Asunto correcto y código de 6 dígitos |
 | 3 | Código incorrecto | Error con los intentos restantes |
@@ -34,12 +48,37 @@ Suite de pruebas E2E con **Playwright + TypeScript** para un flujo de login con 
 | 7 | Ruta protegida sin sesión | Redirige al login |
 | 8 | Cerrar sesión | Vuelve al login y la ruta queda protegida |
 
+### Reglas de la app demo
+
+- Cualquier email `@demo.test` con la contraseña `Passw0rd!` es un usuario válido.
+- El código es de 6 dígitos y vence a los 5 minutos.
+- 3 códigos incorrectos bloquean el intento.
+- Reenviar el código invalida el anterior.
+
+## Estructura
+
+```
+playwright-2fa-e2e/
+├── demo-app/                 # App demo: login + 2FA por email (Express + Nodemailer)
+├── tests/
+│   ├── pages/                # Page Objects (login, verificación, dashboard)
+│   ├── helpers/mailpit.ts    # Cliente de la API de Mailpit (espera y lee el código)
+│   ├── fixtures.ts           # Fixtures: usuario único, page objects, mailpit
+│   └── 2fa-login.spec.ts     # Los 8 escenarios
+├── global-setup.ts           # Falla con un mensaje claro si Mailpit no está levantado
+├── docker-compose.yml        # Mailpit
+├── playwright.config.ts
+└── .github/workflows/e2e.yml # CI
+```
+
 ## Cómo correrlo
 
-Requisitos: **Node.js 20+** y Mailpit (con Docker o instalado directo)
+Requisitos: **Node.js 20+** y Mailpit (con Docker o instalado directamente).
 
 ```bash
-# 1. Instalar dependencias y el navegador
+# 1. Clonar e instalar dependencias y el navegador
+git clone https://github.com/maller993/playwright-2fa-e2e.git
+cd playwright-2fa-e2e
 npm install
 npx playwright install chromium
 
@@ -57,23 +96,7 @@ npm test
 npm run report
 ```
 
-Mientras corrés los tests podés ver los emails reales en http://localhost:8025.
-Para apagar el buzón: `npm run mail:down`.
-
-## Estructura
-
-```
-├── demo-app/                 # App demo: login + 2FA por email (Express + Nodemailer)
-├── tests/
-│   ├── pages/                # Page Objects (login, verificación, dashboard)
-│   ├── helpers/mailpit.ts    # Cliente de la API de Mailpit (espera y lee el código)
-│   ├── fixtures.ts           # Fixtures: usuario único, page objects, mailpit
-│   └── 2fa-login.spec.ts     # Los 8 escenarios
-├── global-setup.ts           # Falla con un mensaje claro si Mailpit no está levantado
-├── docker-compose.yml        # Mailpit
-├── playwright.config.ts
-└── .github/workflows/e2e.yml # CI
-```
+Mientras corrés los tests podés ver los emails reales en [http://localhost:8025](http://localhost:8025). Para apagar el buzón (Docker): `npm run mail:down`.
 
 ## Decisiones de diseño
 
@@ -89,9 +112,7 @@ Para apagar el buzón: `npm run mail:down`.
 - Pruebas de accesibilidad del flujo (`@axe-core/playwright`).
 - Ejecución en múltiples navegadores.
 
-## Reglas de la app demo
+## Otros proyectos
 
-- Cualquier email `@demo.test` con la contraseña `Passw0rd!` es un usuario válido.
-- El código es de 6 dígitos y vence a los 5 minutos.
-- 3 códigos incorrectos bloquean el intento.
-- Reenviar el código invalida el anterior.
+- [playwright-api-testing](https://github.com/maller993/playwright-api-testing): tests de API REST con Playwright y TypeScript, con CI en GitHub Actions.
+- [maestro-auxio-e2e](https://github.com/maller993/maestro-auxio-e2e): E2E Android con Maestro sobre Auxio, un reproductor de música open source.
