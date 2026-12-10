@@ -73,27 +73,50 @@ playwright-2fa-e2e/
 
 ## Cómo correrlo
 
-Requisitos: **Node.js 20+** y Mailpit (con Docker o instalado directamente).
+Requisitos: **Node.js 20+** y Mailpit, con Docker (opción A) o instalado directamente (opción B).
+
+### 1. Instalar dependencias y el navegador
 
 ```bash
-# 1. Clonar e instalar dependencias y el navegador
 git clone https://github.com/maller993/playwright-2fa-e2e.git
 cd playwright-2fa-e2e
 npm install
 npx playwright install chromium
+```
 
-# 2. Levantar el buzón de email local (Mailpit)
-# Opción A: Docker
+### 2. Levantar el buzón de email local (Mailpit)
+
+**Opción A: Docker** (Docker tiene que estar abierto)
+
+```bash
 npm run mail:up
-# Opción B: instalación directa (Mac/Linux)
-sudo bash < <(curl -sL https://raw.githubusercontent.com/axllent/mailpit/develop/install.sh)
+```
+
+**Opción B: instalación directa**
+
+Seguí las [instrucciones oficiales de Mailpit](https://mailpit.axllent.org/docs/install/) para tu sistema y ejecutá:
+
+```bash
 mailpit
+```
 
-# 3. Correr los tests (la app demo se levanta sola)
+Este comando queda corriendo en la terminal, así que el paso siguiente hacelo en **otra terminal**.
+
+### 3. Correr los tests
+
+La app demo se levanta sola.
+
+```bash
 npm test
+```
 
-# 4. Ver el reporte HTML
+### 4. Ver el reporte HTML
+
+```bash
 npm run report
+```
+
+Mientras corrés los tests podés ver los emails reales en [http://localhost:8025](http://localhost:8025). Para apagar el buzón con Docker: `npm run mail:down`. Con la opción B, cortá el proceso con `Ctrl + C`.
 ```
 
 Mientras corrés los tests podés ver los emails reales en [http://localhost:8025](http://localhost:8025). Para apagar el buzón (Docker): `npm run mail:down`.
