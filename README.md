@@ -73,47 +73,120 @@ playwright-2fa-e2e/
 
 ## Cómo correrlo
 
-Requisitos: **Node.js 20+** y Mailpit, con Docker (opción A) o instalado directamente (opción B).
+### Requisitos
 
-### 1. Instalar dependencias y el navegador
+- **Node.js 20 o superior**
+- **Git**
+- **Mailpit**, para capturar los emails enviados durante los tests.
+- **Docker** (opcional, si elegís la opción A).
+
+### 1. Clonar el repositorio
+
+Abrí una terminal y ejecutá:
 
 ```bash
 git clone https://github.com/maller993/playwright-2fa-e2e.git
+```
+
+Entrá en la carpeta del proyecto:
+
+```bash
 cd playwright-2fa-e2e
+```
+
+**Importante:** todos los comandos siguientes deben ejecutarse desde esta carpeta.
+
+### 2. Instalar dependencias y Chromium
+
+```bash
 npm install
 npx playwright install chromium
 ```
 
-### 2. Levantar el buzón de email local (Mailpit)
+Esto instala las dependencias del proyecto y el navegador que utilizará Playwright para ejecutar los tests.
 
-**Opción A: Docker** (Docker tiene que estar abierto)
+### 3. Levantar el buzón de emails (Mailpit)
+
+Mailpit captura los emails enviados por la aplicación durante las pruebas, sin necesidad de utilizar un servicio de correo real.
+
+Podés utilizar cualquiera de estas dos opciones:
+
+**Opción A: Docker (recomendada)**
+
+Asegurate de tener Docker Desktop instalado y abierto. Desde la carpeta del proyecto ejecutá:
 
 ```bash
 npm run mail:up
 ```
 
-**Opción B: instalación directa**
+**Opción B: Instalación directa**
 
-Seguí las [instrucciones oficiales de Mailpit](https://mailpit.axllent.org/docs/install/) para tu sistema y ejecutá:
+Si preferís no utilizar Docker, instalá Mailpit siguiendo las [instrucciones oficiales](https://mailpit.axllent.org/docs/install/).
+
+En macOS con Homebrew:
+
+```bash
+brew install mailpit
+```
+
+Luego ejecutalo:
 
 ```bash
 mailpit
 ```
 
-Este comando queda corriendo en la terminal, así que el paso siguiente hacelo en **otra terminal**.
+**Importante:** Mailpit queda corriendo en esa terminal. No la cierres. Abrí una segunda terminal para continuar con los siguientes pasos.
 
-### 3. Correr los tests
+La interfaz web de Mailpit estará disponible en:
 
-La app demo se levanta sola.
+http://localhost:8025
+
+### 4. Ejecutar los tests
+
+Desde otra terminal, ubicada en la carpeta del proyecto, ejecutá:
 
 ```bash
 npm test
 ```
 
-### 4. Ver el reporte HTML
+La aplicación demo se inicia automáticamente durante la ejecución de los tests.
+
+Playwright ejecutará los escenarios E2E y enviará los emails al servidor SMTP local de Mailpit.
+
+Podés observar los emails generados en tiempo real desde:
+
+http://localhost:8025
+
+### 5. Consultar el reporte HTML
+
+Una vez finalizada la ejecución, generá y abrí el reporte con:
 
 ```bash
 npm run report
+```
+
+### 6. Detener Mailpit
+
+Cuando termines de ejecutar los tests:
+
+- **Con Docker:** desde la carpeta del proyecto ejecutá:
+
+```bash
+npm run mail:down
+```
+
+- **Con instalación directa:** volvé a la terminal donde está corriendo Mailpit y presioná `Ctrl + C`.
+
+---
+
+**Resumen del flujo:**
+
+1. Clonar el repositorio.
+2. Instalar dependencias y Chromium.
+3. Levantar Mailpit.
+4. Ejecutar `npm test` desde otra terminal.
+5. Consultar el reporte HTML con `npm run report`.
+6. Detener Mailpit.
 ```
 
 Mientras corrés los tests podés ver los emails reales en [http://localhost:8025](http://localhost:8025). Para apagar el buzón con Docker: `npm run mail:down`. Con la opción B, cortá el proceso con `Ctrl + C`.
