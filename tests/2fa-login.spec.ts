@@ -57,15 +57,16 @@ test.describe('Login con doble factor por email', () => {
     await verifyPage.expectError('Session expired');
   });
 
-  test('reenviar el código invalida el anterior', async ({
+    test('reenviar el código invalida el anterior', async ({
     loginPage, verifyPage, dashboardPage, mailpit, user,
   }) => {
     await loginPage.goto();
     await loginPage.login(user.email, user.password);
-    const firstCode = await mailpit.waitForCode(user.email, 1);
+    const firstCode = await mailpit.waitForCode(user.email);
+    const firstId = await mailpit.latestId(user.email); // marca el primer mail
 
     await verifyPage.resend();
-    const secondCode = await mailpit.waitForCode(user.email, 2);
+    const secondCode = await mailpit.waitForNewCode(user.email, firstId); // espera otro mail
     expect(secondCode).not.toBe(firstCode);
 
     await verifyPage.submitCode(firstCode);
@@ -74,7 +75,7 @@ test.describe('Login con doble factor por email', () => {
     await verifyPage.submitCode(secondCode);
     await dashboardPage.expectLoggedInAs(user.email);
   });
-
+  
   test('con credenciales inválidas no avanza al segundo factor ni envía email', async ({
     loginPage, mailpit, user,
   }) => {
