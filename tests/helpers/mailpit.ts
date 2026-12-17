@@ -57,13 +57,31 @@ export class Mailpit {
     return match[1];
   }
 
-  /**
-   * Verifica que NO llegó ningún email.
-   * Probar una ausencia obliga a esperar un tiempo acotado: es la única espera fija
-   * de la suite, y está acá, aislada y documentada.
-   */
-  async expectNoMail(address: string, waitMs = 2_000): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve, waitMs));
-    expect(await this.summariesTo(address)).toHaveLength(0);
+   /** ID del email más reciente. Usar después de haber esperado que llegue. */
+  async latestId(address: string): Promise<string> {
+    const [latest] = await this.summariesTo(address);
+    return latest.ID;
   }
-}
+
+  /** Espera un email distinto a `oldId` y devuelve su código. */
+  async waitForNewCode(address: string, oldId: string): Promise<string> {
+    let newId: string | undefined;
+
+    await expect
+      .poll(async () => {
+        newId = (await this.summariesTo(address)).find((m) => m.ID !== oldId)?.ID;
+        return newId;
+      }, {
+        message: `esperando un email nuevo para ${address}`,
+        timeout: 10_000,
+        intervals: [250, 500, 1000],
+      })
+      .toBeDefined();
+
+    const res = await this.request.get(`${MAILPIT_URL}/api/v1/message/${newId}`);
+    expect(res.ok(), 'el detalle del mensaje debería responder 2xx').toBeTruthy();
+    const { Text } = await res.json();
+    const match = (Text ?? '').match(/\b(\d{6})\b/);
+    if (!match) throw new Error(`No se encontró un código de 6 dígitos en el email:\n${Text}`);
+    return match[1];
+  }
